@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSG Outlaws</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" style="display: none;">
+        <!-- Main UI Container -->
+        <div class="main-container">
+            <!-- Header -->
+            <div class="header">
+                <h1>RSG Outlaws System</h1>
+                <button class="close-btn" onclick="closeUI()">×</button>
+            </div>
+            
+            <!-- Navigation -->
+            <div class="nav-tabs">
+                <button class="tab-btn active" onclick="showTab('overview')">Overview</button>
+                <button class="tab-btn" onclick="showTab('outlaws')">Outlaws</button>
+                <button class="tab-btn" onclick="showTab('gangs')">Gangs</button>
+                <button class="tab-btn" onclick="showTab('bounties')">Bounties</button>
+                <button class="tab-btn" onclick="showTab('loot')">Loot</button>
+                <button class="tab-btn" onclick="showTab('spawn')">Spawn</button>
+            </div>
+            
+            <!-- Content Area -->
+            <div class="content">
+                <!-- Overview Tab -->
+                <div id="overview-tab" class="tab-content active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Reputation</h3>
+                            <div class="stat-value" id="player-reputation">Unknown</div>
+                            <div class="stat-subtext" id="player-xp">0 XP</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Bounty</h3>
+                            <div class="stat-value" id="player-bounty">$0</div>
+                            <div class="stat-subtext">Current bounty</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Active Outlaws</h3>
+                            <div class="stat-value" id="active-outlaws">0</div>
+                            <div class="stat-subtext">In the area</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Active Gangs</h3>
+                            <div class="stat-value" id="active-gangs">0</div>
+                            <div class="stat-subtext">In the area</div>
+                        </div>
+                    </div>
+                    
+                    <div class="recent-activity">
+                        <h3>Recent Activity</h3>
+                        <div id="activity-log" class="activity-list">
+                            <!-- Activity items will be populated here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Outlaws Tab -->
+                <div id="outlaws-tab" class="tab-content">
+                    <div class="section-header">
+                        <h3>Active Outlaws</h3>
+                        <div class="filters">
+                            <select id="outlaw-filter">
+                                <option value="all">All Types</option>
+                                <option value="rookie">Rookie</option>
+                                <option value="experienced">Experienced</option>
+                                <option value="veteran">Veteran</option>
+                                <option value="legendary">Legendary</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="outlaws-list" class="entity-list">
+                        <!-- Outlaw items will be populated here -->
+                    </div>
+                </div>
+                
+                <!-- Gangs Tab -->
+                <div id="gangs-tab" class="tab-content">
+                    <div class="section-header">
+                        <h3>Active Gangs</h3>
+                    </div>
+                    
+                    <div id="gangs-list" class="entity-list">
+                        <!-- Gang items will be populated here -->
+                    </div>
+                </div>
+                
+                <!-- Bounties Tab -->
+                <div id="bounties-tab" class="tab-content">
+                    <div class="section-header">
+                        <h3>Active Bounties</h3>
+                    </div>
+                    
+                    <div id="bounties-list" class="entity-list">
+                        <!-- Bounty items will be populated here -->
+                    </div>
+                </div>
+                
+                <!-- Loot Tab -->
+                <div id="loot-tab" class="tab-content">
+                    <div class="section-header">
+                        <h3>Available Loot</h3>
+                    </div>
+                    
+                    <div id="loot-list" class="entity-list">
+                        <!-- Loot items will be populated here -->
+                    </div>
+                </div>
+                
+                <!-- Spawn Tab -->
+                <div id="spawn-tab" class="tab-content">
+                    <div class="spawn-section">
+                        <h3>Spawn Outlaws</h3>
+                        <div class="spawn-grid">
+                            <button class="spawn-btn rookie" onclick="spawnOutlaw('rookie')">
+                                <span class="spawn-title">Rookie Outlaw</span>
+                                <span class="spawn-desc">Basic outlaw with low skills</span>
+                            </button>
+                            <button class="spawn-btn experienced" onclick="spawnOutlaw('experienced')">
+                                <span class="spawn-title">Experienced Outlaw</span>
+                                <span class="spawn-desc">Skilled outlaw with better equipment</span>
+                            </button>
+                            <button class="spawn-btn veteran" onclick="spawnOutlaw('veteran')">
+                                <span class="spawn-title">Veteran Outlaw</span>
+                                <span class="spawn-desc">Dangerous outlaw with advanced tactics</span>
+                            </button>
+                            <button class="spawn-btn legendary" onclick="spawnOutlaw('legendary')">
+                                <span class="spawn-title">Legendary Outlaw</span>
+                                <span class="spawn-desc">Elite outlaw with maximum threat</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="spawn-section">
+                        <h3>Spawn Gangs</h3>
+                        <div class="spawn-grid">
+                            <button class="spawn-btn gang" onclick="spawnGang('odriscoll')">
+                                <span class="spawn-title">O'Driscoll Boys</span>
+                                <span class="spawn-desc">Notorious gang from the Heartlands</span>
+                            </button>
+                            <button class="spawn-btn gang" onclick="spawnGang('lemoyne')">
+                                <span class="spawn-title">Lemoyne Raiders</span>
+                                <span class="spawn-desc">Aggressive gang from Lemoyne</span>
+                            </button>
+                            <button class="spawn-btn gang" onclick="spawnGang('skinner')">
+                                <span class="spawn-title">Skinner Brothers</span>
+                                <span class="spawn-desc">Savage gang from Tall Trees</span>
+                            </button>
+                            <button class="spawn-btn gang" onclick="spawnGang('murfree')">
+                                <span class="spawn-title">Murfree Brood</span>
+                                <span class="spawn-desc">Cannibalistic gang from Roanoke</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Combat UI -->
+    <div id="combat-ui" style="display: none;">
+        <div class="combat-container">
+            <div class="combat-stats">
+                <div class="health-bar">
+                    <div class="health-fill" id="health-fill"></div>
+                    <span class="health-text" id="health-text">100/100</span>
+                </div>
+                <div class="combat-info">
+                    <span id="accuracy-text">Accuracy: 0%</span>
+                    <span id="kills-text">Kills: 0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notifications -->
+    <div id="notifications-container"></div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
