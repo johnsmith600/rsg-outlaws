@@ -356,16 +356,18 @@ CreateThread(function()
     while true do
         Wait(aiUpdateInterval)
         
-        local spawnedOutlaws = exports['rsg-outlaws']:GetSpawnedOutlaws()
-        
-        for outlawId, outlaw in pairs(spawnedOutlaws) do
-            if outlaw.entity and DoesEntityExist(outlaw.entity) and not IsEntityDead(outlaw.entity) then
-                UpdateOutlawAI(outlawId, outlaw)
-            else
-                -- Clean up AI state for dead/missing outlaws
-                outlawAI[outlawId] = nil
+        if exports['rsg-outlaws'] and exports['rsg-outlaws'].GetSpawnedOutlaws then
+            local spawnedOutlaws = exports['rsg-outlaws']:GetSpawnedOutlaws()
+            
+                for outlawId, outlaw in pairs(spawnedOutlaws) do
+                    if outlaw.entity and DoesEntityExist(outlaw.entity) and not IsEntityDead(outlaw.entity) then
+                        UpdateOutlawAI(outlawId, outlaw)
+                    else
+                        -- Clean up AI state for dead/missing outlaws
+                        outlawAI[outlawId] = nil
+                    end
+                end
             end
-        end
     end
 end)
 
@@ -376,25 +378,27 @@ end)
 
 RegisterNetEvent('rsg-outlaws:client:callBackup', function(outlawId, coords)
     -- Find nearby outlaws and alert them
-    local spawnedOutlaws = exports['rsg-outlaws']:GetSpawnedOutlaws()
-    
-    for id, outlaw in pairs(spawnedOutlaws) do
-        if id ~= outlawId and outlaw.entity and DoesEntityExist(outlaw.entity) then
-            local outlawCoords = GetEntityCoords(outlaw.entity)
-            local distance = #(coords - outlawCoords)
-            
-            if distance <= 100.0 and outlawAI[id] then
-                -- Alert this outlaw
-                outlawAI[id].state = AI_STATES.ALERT
-                outlawAI[id].alertTime = GetGameTimer()
-                
-                -- Find the target that called for backup
-                if outlawAI[outlawId] and outlawAI[outlawId].target then
-                    outlawAI[id].target = outlawAI[outlawId].target
+    if exports['rsg-outlaws'] and exports['rsg-outlaws'].GetSpawnedOutlaws then
+        local spawnedOutlaws = exports['rsg-outlaws']:GetSpawnedOutlaws()
+        
+            for id, outlaw in pairs(spawnedOutlaws) do
+                if id ~= outlawId and outlaw.entity and DoesEntityExist(outlaw.entity) then
+                    local outlawCoords = GetEntityCoords(outlaw.entity)
+                    local distance = #(coords - outlawCoords)
+                    
+                    if distance <= 100.0 and outlawAI[id] then
+                        -- Alert this outlaw
+                        outlawAI[id].state = AI_STATES.ALERT
+                        outlawAI[id].alertTime = GetGameTimer()
+                        
+                        -- Find the target that called for backup
+                        if outlawAI[outlawId] and outlawAI[outlawId].target then
+                            outlawAI[id].target = outlawAI[outlawId].target
+                        end
+                    end
                 end
             end
         end
-    end
     
     RSGCore.Functions.Notify(Lang:t('info.backup_called'), 'error', 3000)
 end)

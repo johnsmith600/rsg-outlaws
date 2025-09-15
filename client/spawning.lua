@@ -22,9 +22,9 @@ local function GetSafeSpawnLocation(playerCoords, minDistance, maxDistance)
         local y = playerCoords.y + math.sin(angle) * distance
         local z = playerCoords.z
         
-        -- Get ground Z coordinate
-        local groundZ = GetGroundZFor_3dCoord(x, y, z + 50.0, false)
-        if groundZ ~= 0 then
+        -- Get ground Z coordinate (RedM compatible)
+        local groundZ, foundGround = GetGroundZFor_3dCoord(x, y, z + 50.0, false)
+        if foundGround and groundZ ~= 0 then
             z = groundZ
         end
         
@@ -187,9 +187,11 @@ local function PredictSpawnLocations()
                 end
                 
                 -- Modify based on player reputation
-                local playerReputation = exports['rsg-outlaws']:GetPlayerReputation()
-                if playerReputation.level == 'Gunslinger' or playerReputation.level == 'Legendary' then
-                    spawnChance = spawnChance * 1.3 -- Higher chance for notorious players
+                if exports['rsg-outlaws'] and exports['rsg-outlaws'].GetPlayerReputation then
+                    local playerReputation = exports['rsg-outlaws']:GetPlayerReputation()
+                    if playerReputation and (playerReputation.level == 'Gunslinger' or playerReputation.level == 'Legendary') then
+                        spawnChance = spawnChance * 1.3 -- Higher chance for notorious players
+                    end
                 end
                 
                 -- Show prediction to player
@@ -218,32 +220,36 @@ local function ShowSpawnNotifications()
             
             local playerPed = PlayerPedId()
             local playerCoords = GetEntityCoords(playerPed)
-            local spawnedOutlaws = exports['rsg-outlaws']:GetSpawnedOutlaws()
             
-            for outlawId, outlaw in pairs(spawnedOutlaws) do
-                if outlaw.entity and DoesEntityExist(outlaw.entity) then
-                    local outlawCoords = GetEntityCoords(outlaw.entity)
-                    local distance = #(playerCoords - outlawCoords)
-                    
-                    -- Show notification when outlaw is nearby
-                    if distance <= 100.0 and not outlaw.notified then
-                        outlaw.notified = true
-                        
-                        local outlawConfig = Config.OutlawTypes[outlaw.data.type]
-                        if outlawConfig then
-                            RSGCore.Functions.Notify(
-                                Lang:t('info.outlaw_spotted', {name = outlawConfig.name}), 
-                                'error', 
-                                3000
-                            )
-                        end
-                        
-                        -- Reset notification after some time
-                        SetTimeout(30000, function()
-                            if outlaw then
-                                outlaw.notified = false
+            if exports['rsg-outlaws'] and exports['rsg-outlaws'].GetSpawnedOutlaws then
+                local spawnedOutlaws = exports['rsg-outlaws']:GetSpawnedOutlaws()
+                
+                    for outlawId, outlaw in pairs(spawnedOutlaws) do
+                        if outlaw.entity and DoesEntityExist(outlaw.entity) then
+                            local outlawCoords = GetEntityCoords(outlaw.entity)
+                            local distance = #(playerCoords - outlawCoords)
+                            
+                            -- Show notification when outlaw is nearby
+                            if distance <= 100.0 and not outlaw.notified then
+                                outlaw.notified = true
+                                
+                                local outlawConfig = Config.OutlawTypes[outlaw.data.type]
+                                if outlawConfig then
+                                    RSGCore.Functions.Notify(
+                                        Lang:t('info.outlaw_spotted', {name = outlawConfig.name}), 
+                                        'error', 
+                                        3000
+                                    )
+                                end
+                                
+                                -- Reset notification after some time
+                                SetTimeout(30000, function()
+                                    if outlaw then
+                                        outlaw.notified = false
+                                    end
+                                end)
                             end
-                        end)
+                        end
                     end
                 end
             end
@@ -286,7 +292,10 @@ if Config.Debug then
     
     RegisterCommand('-quickspawn', function() end)
     
-    RegisterKeyMapping('+quickspawn', 'Quick Spawn Outlaw (Debug)', 'keyboard', 'F9')
+    -- Only register key mapping if function exists
+    if RegisterKeyMapping then
+        RegisterKeyMapping('+quickspawn', 'Quick Spawn Outlaw (Debug)', 'keyboard', 'F9')
+    end
 end
 
 -- Initialize spawning system

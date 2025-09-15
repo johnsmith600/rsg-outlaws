@@ -41,9 +41,9 @@ local function GetRandomSpawnLocation(playerCoords, minDistance, maxDistance)
         local y = playerCoords.y + math.sin(angle) * distance
         local z = playerCoords.z
         
-        -- Get ground Z coordinate
-        local groundZ = GetGroundZFor_3dCoord(x, y, z + 50.0, false)
-        if groundZ ~= 0 then
+        -- Get ground Z coordinate (RedM compatible)
+        local groundZ, foundGround = GetGroundZFor_3dCoord(x, y, z + 50.0, false)
+        if foundGround and groundZ ~= 0 then
             z = groundZ
         end
         

@@ -336,7 +336,10 @@ RegisterCommand('outlaws', function()
     ToggleUI(not uiOpen)
 end)
 
-RegisterKeyMapping('outlaws', 'Toggle Outlaws UI', 'keyboard', 'F6')
+-- Key mapping for RedM (if supported)
+if RegisterKeyMapping then
+    RegisterKeyMapping('outlaws', 'Toggle Outlaws UI', 'keyboard', 'F6')
+end
 
 -- Main UI update thread
 CreateThread(function()

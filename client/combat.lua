@@ -200,21 +200,24 @@ local function ApplyWeaponDamageModifiers()
             Wait(100)
             
             local playerPed = PlayerPedId()
-            local weapon = GetSelectedPedWeapon(playerPed)
+            -- Use RedM compatible weapon check
+            local weapon = GetCurrentPedWeapon(playerPed, true, 0, true)
             
             if weapon ~= GetHashKey("WEAPON_UNARMED") then
                 -- Apply damage modifiers based on weapon type and player stats
-                local playerReputation = exports['rsg-outlaws']:GetPlayerReputation()
-                local reputationMultiplier = 1.0
-                
-                if playerReputation.level == 'Gunslinger' then
-                    reputationMultiplier = 1.1
-                elseif playerReputation.level == 'Legendary' then
-                    reputationMultiplier = 1.2
+                if exports['rsg-outlaws'] and exports['rsg-outlaws'].GetPlayerReputation then
+                    local playerReputation = exports['rsg-outlaws']:GetPlayerReputation()
+                    local reputationMultiplier = 1.0
+                    
+                    if playerReputation and playerReputation.level == 'Gunslinger' then
+                        reputationMultiplier = 1.1
+                    elseif playerReputation and playerReputation.level == 'Legendary' then
+                        reputationMultiplier = 1.2
+                    end
+                    
+                    -- Apply the multiplier (this would need to be implemented based on your framework)
+                    -- SetPlayerWeaponDamageModifier(PlayerId(), reputationMultiplier)
                 end
-                
-                -- Apply the multiplier (this would need to be implemented based on your framework)
-                -- SetPlayerWeaponDamageModifier(PlayerId(), reputationMultiplier)
             end
         end
     end)
@@ -232,13 +235,15 @@ local function TrackShooting()
                 combatStats.shots_fired = combatStats.shots_fired + 1
                 
                 -- Check if shot hit a target (simplified)
-                local spawnedOutlaws = exports['rsg-outlaws']:GetSpawnedOutlaws()
-                for _, outlaw in pairs(spawnedOutlaws) do
-                    if outlaw.entity and DoesEntityExist(outlaw.entity) then
-                        if HasEntityBeenDamagedByEntity(outlaw.entity, playerPed, 1) then
-                            combatStats.shots_hit = combatStats.shots_hit + 1
-                            ClearEntityLastDamageEntity(outlaw.entity)
-                            break
+                if exports['rsg-outlaws'] and exports['rsg-outlaws'].GetSpawnedOutlaws then
+                    local spawnedOutlaws = exports['rsg-outlaws']:GetSpawnedOutlaws()
+                    for _, outlaw in pairs(spawnedOutlaws) do
+                        if outlaw.entity and DoesEntityExist(outlaw.entity) then
+                            if HasEntityBeenDamagedByEntity(outlaw.entity, playerPed, 1) then
+                                combatStats.shots_hit = combatStats.shots_hit + 1
+                                ClearEntityLastDamageEntity(outlaw.entity)
+                                break
+                            end
                         end
                     end
                 end
